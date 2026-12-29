@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useVault } from "@/lib/store";
 import { daysUntilEnforcement } from "@/lib/store";
 import type {
@@ -116,12 +116,16 @@ function ctpLabel(v: ImporterClient["ctpAtStatus"]): string {
 
 export default function Dashboard() {
   const { clients, addClient } = useVault();
-  const daysLeft = daysUntilEnforcement();
+  const [daysLeft, setDaysLeft] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ClientStatus | "all">("all");
   const [addOpen, setAddOpen] = useState(false);
   const [csvOpen, setCsvOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDaysLeft(daysUntilEnforcement());
+  }, []);
 
   const filtered = filterClients(
     clients,
@@ -158,8 +162,6 @@ export default function Dashboard() {
     setAddOpen(false);
   };
 
-  const uploadBase = `${window.location.origin}/upload/`;
-
   const copyLink = (token: string) => {
     navigator.clipboard.writeText(`${window.location.origin}/upload/${token}`);
     setCopied(token);
@@ -191,7 +193,7 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <MetricCard
           title="Days Until Enforcement"
-          value={daysLeft}
+          value={daysLeft ?? "—"}
           subtitle="May 5, 2027 — full broker enforcement"
           icon={<Clock className="h-5 w-5" />}
           variant="default"

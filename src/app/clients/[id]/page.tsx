@@ -213,6 +213,7 @@ export default function ClientReview({ params }: ClientPageProps) {
                 <StatTile
                   title="Non-U.S."
                   value={nonUsCount}
+                  subtitle={totalBO > 0 ? ((nonUsCount / totalBO) * 100).toFixed(0) + "% of headcount" : "0% of headcount"}
                   variant="muted"
                 />
               </div>
@@ -284,9 +285,8 @@ export default function ClientReview({ params }: ClientPageProps) {
                       onValueChange={(v) =>
                         toggleDoc(client.id, doc.id, v as DocStatus)
                       }
-                      className="w-48"
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="w-48">
                         <SelectValue placeholder={doc.status} />
                       </SelectTrigger>
                       <SelectContent>

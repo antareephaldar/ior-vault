@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useVault } from "@/lib/store";
 import {
   Card,
@@ -116,14 +116,18 @@ export default function UploadPortal({ params }: UploadPageProps) {
   const [freeOfLiens, setFreeOfLiens] = useState(true);
 
   // Step 3: Documents
-  const [docs, setDocs] = useState(
-    REQUIRED_DOCS.map((d) => ({
-      key: d.key,
-      filename: defaultFilename(d.key),
-      size: defaultSize(d.key),
-      uploadedAt: new Date().toISOString(),
-    }))
-  );
+  const [docs, setDocs] = useState<{ key: string; filename: string; size: number; uploadedAt: string }[]>([]);
+
+  useEffect(() => {
+    setDocs(
+      REQUIRED_DOCS.map((d) => ({
+        key: d.key,
+        filename: defaultFilename(d.key),
+        size: defaultSize(d.key),
+        uploadedAt: new Date().toISOString(),
+      }))
+    );
+  }, []);
 
   const isOwnerPath = qualificationPath === "beneficial-ownership";
   const isRealEstatePath = qualificationPath === "real-estate";
@@ -240,7 +244,7 @@ export default function UploadPortal({ params }: UploadPageProps) {
               <span className="text-sm text-muted-foreground">
                 Secure upload link:{" "}
                 <code className="font-mono text-xs break-all opacity-70">
-                  {window.location.origin}/upload/{token}
+                  {typeof window !== "undefined" ? window.location.origin : ""}/upload/{token}
                 </code>
               </span>
             </div>
@@ -284,7 +288,7 @@ export default function UploadPortal({ params }: UploadPageProps) {
             <span className="font-medium">{companyName || "this importer"}</span>
             . Link:{" "}
             <code className="font-mono text-xs break-all opacity-70">
-              {window.location.origin}/upload/{token}
+              {typeof window !== "undefined" ? window.location.origin : ""}/upload/{token}
             </code>
           </p>
         </div>
@@ -447,7 +451,7 @@ function EntityStep({
                 value={stateOfOrg}
                 onChange={(e) => setStateOfOrg(e.target.value)}
                 placeholder="e.g. DE"
-                maxLength="2"
+                maxLength={2}
                 required
               />
             </div>
